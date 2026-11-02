@@ -649,6 +649,11 @@ default spec rather than merging into it."
          ("\\.md\\'" . markdown-mode)
          ("\\.markdown\\'" . markdown-mode)))
 
+(use-package cq-markdown-view-style
+  :ensure nil
+  :after markdown-mode
+  :hook (markdown-view-mode . cq-markdown-view-style-mode))
+
 (use-package conf-mode
   :ensure nil
   :mode ("\\.cnf\\'" . conf-unix-mode))
