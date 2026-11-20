@@ -658,8 +658,7 @@ default spec rather than merging into it."
 
 (use-package cq-markdown-view-style
   :ensure nil
-  :after markdown-mode
-  :hook (markdown-view-mode . cq-markdown-view-style-mode))
+  :hook (markdown-view-mode . cq-markdown-view-style-enable))
 
 (use-package conf-mode
   :ensure nil

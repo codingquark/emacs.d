@@ -2,6 +2,8 @@
 
 (require 'cl-lib)
 (require 'face-remap)
+(require 'hl-line)
+(require 'olivetti)
 (require 'markdown-mode)
 
 (defgroup cq-markdown-view-style nil
@@ -54,6 +56,7 @@ This buffer-local setting also informs Markdown's list navigation."
 (defvar-local cq-markdown-view-style--overlays nil)
 (defvar-local cq-markdown-view-style--saved-spacing nil)
 (defvar-local cq-markdown-view-style--saved-list-settings nil)
+(defvar-local cq-markdown-view-style--saved-reading-modes nil)
 (defvar cq-markdown-view-style-mode)
 
 (defun cq-markdown-view-style--clear ()
@@ -142,6 +145,12 @@ Leaving that major mode removes the styling.  Text is never rewritten."
                 (mapcar (lambda (var)
                           (list var (local-variable-p var) (symbol-value var)))
                         '(markdown-list-item-bullets markdown-list-indent-width))))
+        (unless cq-markdown-view-style--saved-reading-modes
+          (setq cq-markdown-view-style--saved-reading-modes
+                (list (cons 'olivetti-mode (and olivetti-mode t))
+                      (cons 'hl-line-mode (and hl-line-mode t)))))
+        (unless olivetti-mode (olivetti-mode 1))
+        (unless hl-line-mode (hl-line-mode 1))
         (add-hook 'change-major-mode-hook #'cq-markdown-view-style--disable nil t)
         (add-hook 'after-revert-hook #'cq-markdown-view-style-refresh nil t)
         (cq-markdown-view-style-refresh))
@@ -156,9 +165,19 @@ Leaving that major mode removes the styling.  Text is never rewritten."
           (set (make-local-variable (car setting)) (nth 2 setting))
         (kill-local-variable (car setting))))
     (setq cq-markdown-view-style--saved-list-settings nil)
+    (dolist (state cq-markdown-view-style--saved-reading-modes)
+      (unless (eq (and (symbol-value (car state)) t) (cdr state))
+        (funcall (car state) (if (cdr state) 1 -1))))
+    (setq cq-markdown-view-style--saved-reading-modes nil)
     (font-lock-flush)
     (remove-hook 'change-major-mode-hook #'cq-markdown-view-style--disable t)
     (remove-hook 'after-revert-hook #'cq-markdown-view-style-refresh t)))
+
+;;;###autoload
+(defun cq-markdown-view-style-enable ()
+  "Enable reading typography when entering Markdown View.
+Unlike toggling the minor mode, repeated hook calls keep it enabled."
+  (cq-markdown-view-style-mode 1))
 
 (defun cq-markdown-view-style--disable ()
   "Clean up before leaving Markdown View."
