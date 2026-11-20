@@ -574,6 +574,13 @@ default spec rather than merging into it."
 
 (cq-hey-style-modus-header-faces)
 
+(use-package cq-google-translate
+  :ensure nil
+  :commands cq-google-translate-at-point
+  :custom
+  (cq-google-translate-source-language "auto")
+  (cq-google-translate-target-language "en"))
+
 (defconst cq-reading-list-file
   (expand-file-name
    "Documents/notes/20230206T124634--reading-list__lists_productivity.org"
