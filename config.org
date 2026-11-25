@@ -1124,8 +1124,8 @@ Use ~M-x customize-group RET cq-markdown-view-style RET~ to adjust the six
 heading heights (1.8, 1.5, 1.25, 1.1, 1.0, 1.0), heading family and weight,
 body line spacing (0.15), space above/below headings (0.6/0.25), and existing
 blank separator line height (0.65). Spacing values are fractions of a line;
-heading heights scale the existing heading faces. The default heading family
-is unchanged; try =Avenir Next= for a Bear-like alternative.
+heading heights scale the existing heading faces. Headings use the
+~variable-pitch~ face by default, configured here to use Charter when available.
 
 After changing options, run ~M-x cq-markdown-view-style-refresh~ in each open
 view buffer, or re-enter ~markdown-view-mode~. Refresh also runs after revert;
@@ -1159,10 +1159,11 @@ loaded independently. Make changes here, then tangle ~config.org~.
   "Relative heights for headings H1 through H6."
   :type '(list number number number number number number))
 
-(defcustom cq-markdown-view-style-heading-family nil
-  "Heading font family, or nil to retain the current font.
-For example, set this to \"Avenir Next\" if that font is installed."
-  :type '(choice (const :tag "Current font" nil) string))
+(defcustom cq-markdown-view-style-heading-family 'variable-pitch
+  "Use the `variable-pitch' face, a named font family, or nil for the current font."
+  :type '(choice (const :tag "Variable pitch" variable-pitch)
+                 (const :tag "Current font" nil)
+                 string))
 
 (defcustom cq-markdown-view-style-heading-weight 'bold
   "Weight used for all six heading levels."
@@ -1238,8 +1239,9 @@ Run this after changing options with Customize or `setq'."
                         (intern (format "markdown-header-face-%d" level))
                         :height (float height)
                         :weight cq-markdown-view-style-heading-weight
-                        (when cq-markdown-view-style-heading-family
-                          (list :family cq-markdown-view-style-heading-family)))
+                        (pcase cq-markdown-view-style-heading-family
+                          ('variable-pitch '(:inherit variable-pitch))
+                          ((pred stringp) (list :family cq-markdown-view-style-heading-family))))
                  cq-markdown-view-style--cookies))
     (save-restriction
       (widen)

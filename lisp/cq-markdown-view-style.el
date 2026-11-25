@@ -14,10 +14,11 @@
   "Relative heights for headings H1 through H6."
   :type '(list number number number number number number))
 
-(defcustom cq-markdown-view-style-heading-family nil
-  "Heading font family, or nil to retain the current font.
-For example, set this to \"Avenir Next\" if that font is installed."
-  :type '(choice (const :tag "Current font" nil) string))
+(defcustom cq-markdown-view-style-heading-family 'variable-pitch
+  "Use the `variable-pitch' face, a named font family, or nil for the current font."
+  :type '(choice (const :tag "Variable pitch" variable-pitch)
+                 (const :tag "Current font" nil)
+                 string))
 
 (defcustom cq-markdown-view-style-heading-weight 'bold
   "Weight used for all six heading levels."
@@ -93,8 +94,9 @@ Run this after changing options with Customize or `setq'."
                         (intern (format "markdown-header-face-%d" level))
                         :height (float height)
                         :weight cq-markdown-view-style-heading-weight
-                        (when cq-markdown-view-style-heading-family
-                          (list :family cq-markdown-view-style-heading-family)))
+                        (pcase cq-markdown-view-style-heading-family
+                          ('variable-pitch '(:inherit variable-pitch))
+                          ((pred stringp) (list :family cq-markdown-view-style-heading-family))))
                  cq-markdown-view-style--cookies))
     (save-restriction
       (widen)
