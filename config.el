@@ -660,6 +660,10 @@ default spec rather than merging into it."
   :ensure nil
   :hook (markdown-view-mode . cq-markdown-view-style-enable))
 
+(use-package cq-markdown-view-tables
+  :ensure nil
+  :hook (markdown-view-mode . cq-markdown-view-tables-mode))
+
 (use-package conf-mode
   :ensure nil
   :mode ("\\.cnf\\'" . conf-unix-mode))

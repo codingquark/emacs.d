@@ -2,6 +2,7 @@
 
 (require 'ert)
 (require 'cq-markdown-view-style)
+(require 'cq-markdown-view-tables)
 
 (defconst cq-test-markdown
   "# Title\n\nBody text.\n\n## Section\n\nA paragraph.\n\nSetext heading\n--------------\n\n### Third\n\n#### Fourth\n\n##### Fifth\n\n###### Sixth\n\n```markdown\n# Not a heading\n\ncode\n```\n\n    # Indented code\n\nEnd.\n")
@@ -151,5 +152,50 @@
       (should-not cq-markdown-view-style-mode)
       (should-not olivetti-mode)
       (should-not hl-line-mode))))
+
+(ert-deftest cq-tables-align-visible-cells-and-preserve-source ()
+  (with-temp-buffer
+    (let ((source "| K | Value |\n| --- | ---: |\n|A | 123 |\n| `x|y` | 7 |\n| a\\|b | 9 |"))
+      (insert source)
+      (markdown-view-mode)
+      (set-buffer-modified-p nil)
+      (let ((tick (buffer-chars-modified-tick)))
+        (cq-markdown-view-tables-mode 1)
+        (goto-char (point-min))
+        (search-forward "A ")
+        (should-not (get-char-property (- (point) 2) 'display))
+        ;; Three visible characters in the widest key, two gutter spaces,
+        ;; and two more spaces to right-align 123 under Value.
+        (should (equal (get-char-property (1- (point)) 'display) "      "))
+        (search-forward "x|y")
+        (should-not (get-char-property (- (point) 2) 'display))
+        (search-forward "a\\|b")
+        (should-not (get-char-property (- (point) 2) 'display))
+        (let ((count (length cq-markdown-view-tables--overlays)))
+          (should (> count 0))
+          (cq-markdown-view-tables-refresh)
+          (should (= count (length cq-markdown-view-tables--overlays))))
+        (cq-markdown-view-tables-mode -1)
+        (should-not (overlays-in (point-min) (point-max)))
+        (should (= tick (buffer-chars-modified-tick)))
+        (should-not (buffer-modified-p))
+        (should (equal source (buffer-string)))))))
+
+(ert-deftest cq-tables-scope-and-cleanup ()
+  (with-temp-buffer
+    (insert "A | B\n:---: | ---\n1 | 2\n   \n```\n| X | Y |\n| --- | --- |\n```\n\n"
+            "    | X | Y |\n    | --- | --- |\n")
+    (markdown-mode)
+    (should-error (cq-markdown-view-tables-mode 1) :type 'user-error)
+    (let ((markdown-view-mode-hook '(cq-markdown-view-tables-mode)))
+      (markdown-view-mode)
+      (should cq-markdown-view-tables-mode)
+      (goto-char (point-min))
+      (forward-line 1)
+      (should (equal (get-char-property (point) 'display) "─  ─"))
+      (forward-line 2)
+      (should-not (overlays-in (point) (point-max)))
+      (markdown-mode)
+      (should-not (overlays-in (point-min) (point-max))))))
 
 (ert-run-tests-batch-and-exit)
