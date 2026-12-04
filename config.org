@@ -1117,9 +1117,9 @@ defaults, not a pixel-for-pixel copy. Colours and body fonts follow the theme.
 Entering ~markdown-view-mode~ automatically enables this module, including
 in a fresh Emacs session. Re-running the view hook keeps it enabled.
 It also enables ~olivetti-mode~ with the configured fancy style and 80-column
-body width, plus ~hl-line-mode~ for current-line highlighting. Disabling the
-style restores their previous states; leaving the major mode also cleans up
-the reading layout.
+body width and disables ~hl-line-mode~ for reading. Disabling the style
+restores both modes to their previous states. Leaving the major mode also
+cleans up the reading layout.
 This module activates only in ~markdown-view-mode~. Ordinary Markdown/GFM
 editing and ~gfm-view-mode~ keep their existing appearance. Leaving the view
 mode removes its face remappings and spacing overlays without changing text.
@@ -1301,7 +1301,7 @@ Leaving that major mode removes the styling.  Text is never rewritten."
                 (list (cons 'olivetti-mode (and olivetti-mode t))
                       (cons 'hl-line-mode (and hl-line-mode t)))))
         (unless olivetti-mode (olivetti-mode 1))
-        (unless hl-line-mode (hl-line-mode 1))
+        (when hl-line-mode (hl-line-mode -1))
         (add-hook 'change-major-mode-hook #'cq-markdown-view-style--disable nil t)
         (add-hook 'after-revert-hook #'cq-markdown-view-style-refresh nil t)
         (cq-markdown-view-style-refresh))

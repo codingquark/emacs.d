@@ -152,7 +152,7 @@ Leaving that major mode removes the styling.  Text is never rewritten."
                 (list (cons 'olivetti-mode (and olivetti-mode t))
                       (cons 'hl-line-mode (and hl-line-mode t)))))
         (unless olivetti-mode (olivetti-mode 1))
-        (unless hl-line-mode (hl-line-mode 1))
+        (when hl-line-mode (hl-line-mode -1))
         (add-hook 'change-major-mode-hook #'cq-markdown-view-style--disable nil t)
         (add-hook 'after-revert-hook #'cq-markdown-view-style-refresh nil t)
         (cq-markdown-view-style-refresh))
